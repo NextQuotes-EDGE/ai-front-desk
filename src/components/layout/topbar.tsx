@@ -9,7 +9,7 @@ import { NotificationCenter } from "@/components/features/notification-center";
 import { AIStatusPopover } from "@/components/features/ai-status";
 
 export function Topbar() {
-  const { toggleSidebar } = useAppStore();
+  const { setMobileSidebarOpen } = useAppStore();
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
@@ -17,8 +17,8 @@ export function Topbar() {
       <Button
         variant="ghost"
         size="icon"
-        className="lg:hidden"
-        onClick={toggleSidebar}
+        className="lg:hidden size-9"
+        onClick={() => setMobileSidebarOpen(true)}
         aria-label="Open menu"
       >
         <Menu className="h-5 w-5" />

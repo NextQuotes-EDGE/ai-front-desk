@@ -48,7 +48,34 @@ export function RecentConversations() {
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-border">
+        {/* Mobile card view */}
+        <ul className="divide-y divide-border md:hidden">
+          {isLoading ? (
+            <li><Skeleton className="h-20 w-full" /></li>
+          ) : (
+            filtered.slice(0, 5).map((c) => (
+              <li key={c.id} className="space-y-2 px-5 py-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-medium">{c.callerNumber}</p>
+                  <StatusBadge className={`capitalize ${intentStyles[c.intent] ?? "bg-accent"}`}>
+                    {c.intent}
+                  </StatusBadge>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span>{c.date.replace("T", " ").slice(5, 16)}</span>
+                  <span className="tabular-nums">{c.duration}</span>
+                  <span className="capitalize">{c.outcome ?? "—"}</span>
+                  <span className="font-medium text-emerald-700">{c.aiOrHuman}</span>
+                  <span className="font-semibold text-foreground">
+                    {c.revenue !== 0 ? formatCurrency(c.revenue) : "—"}
+                  </span>
+                </div>
+              </li>
+            ))
+          )}
+        </ul>
+        {/* Desktop table */}
+        <table className="hidden min-w-full divide-y divide-border md:table">
           <thead className="bg-muted/50">
             <tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               <th className="px-5 py-3">Caller</th>

@@ -49,7 +49,7 @@ export function CallsOverTimeChart() {
       {isLoading || !data ? (
         <Skeleton className="h-56 w-full" />
       ) : (
-        <div className="h-56">
+        <div className="h-64 sm:h-56">
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data.callsOverTime} margin={{ top: 5, right: 10, left: -20, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />

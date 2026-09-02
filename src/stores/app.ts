@@ -4,14 +4,18 @@ import { create } from "zustand";
 
 interface AppState {
   sidebarCollapsed: boolean;
-  mobileNavOpen: boolean;
+  mobileSidebarOpen: boolean;
+  mobileMoreOpen: boolean;
   toggleSidebar: () => void;
-  setMobileNavOpen: (open: boolean) => void;
+  setMobileSidebarOpen: (open: boolean) => void;
+  setMobileMoreOpen: (open: boolean) => void;
 }
 
 export const useAppStore = create<AppState>((set) => ({
   sidebarCollapsed: false,
-  mobileNavOpen: false,
-  toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
-  setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
+  mobileSidebarOpen: false,
+  mobileMoreOpen: false,
+  toggleSidebar: () => set((s) => ({ mobileSidebarOpen: !s.mobileSidebarOpen })),
+  setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
+  setMobileMoreOpen: (open) => set({ mobileMoreOpen: open }),
 }));

@@ -51,10 +51,10 @@ export default function OverviewPage() {
         description="Here's what your AI Front Desk handled today."
         actions={
           <>
-            <button className="rounded-lg border px-3 py-2 text-sm font-medium hover:bg-accent">
+            <button className="rounded-lg border px-3 py-2 min-h-[44px] text-sm font-medium hover:bg-accent">
               Export
             </button>
-            <button className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+            <button className="rounded-lg bg-primary px-3 py-2 min-h-[44px] text-sm font-medium text-primary-foreground hover:bg-primary/90">
               View Live Operations
             </button>
           </>
@@ -137,7 +137,28 @@ export default function OverviewPage() {
           </Link>
         </div>
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border">
+          {/* Mobile card view */}
+          <ul className="divide-y divide-border md:hidden">
+            {loadingCalls ? (
+              <li><Skeleton className="h-20 w-full" /></li>
+            ) : (
+              liveCalls.map((c) => (
+                <li key={c.id} className="space-y-2 px-5 py-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="font-medium">{c.callerNumber}</p>
+                    <CallStatus status={c.status} />
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+                    <StatusBadge variant="default" className="capitalize">{c.intent}</StatusBadge>
+                    <span>{c.locationName}</span>
+                    <span className="tabular-nums">{c.duration}</span>
+                  </div>
+                </li>
+              ))
+            )}
+          </ul>
+          {/* Desktop table */}
+          <table className="hidden min-w-full divide-y divide-border md:table">
             <thead className="bg-muted/50">
               <tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th className="px-5 py-3">Caller</th>

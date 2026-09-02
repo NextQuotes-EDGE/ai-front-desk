@@ -4,14 +4,16 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { sidebarNav, sidebarBottomNav, findActiveHref } from "@/config/nav";
+import { useAppStore } from "@/stores/app";
 import { BellRing, ChevronsUpDown } from "lucide-react";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
-export function Sidebar() {
+function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const activeHref = findActiveHref(pathname);
 
   return (
-    <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-border bg-card">
+    <>
       <div className="flex h-16 items-center gap-2.5 px-5 border-b border-border">
         <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
           <BellRing className="h-[18px] w-[18px]" />
@@ -39,8 +41,9 @@ export function Sidebar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={onNavigate}
                   className={cn(
-                    "flex items-center gap-3 rounded-lg px-3 py-[7px] text-foreground/70 hover:bg-accent hover:text-accent-foreground",
+                    "flex items-center gap-3 rounded-lg px-3 py-2 text-foreground/70 hover:bg-accent hover:text-accent-foreground min-h-[44px]",
                     active && "bg-accent font-semibold text-accent-foreground"
                   )}
                 >
@@ -73,7 +76,8 @@ export function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-foreground/70 hover:bg-accent"
+              onClick={onNavigate}
+              className="flex items-center gap-3 rounded-lg px-3 py-2 min-h-[44px] text-foreground/70 hover:bg-accent"
             >
               <Icon className="h-4 w-4" />
               <span className="flex-1">{item.title}</span>
@@ -84,7 +88,7 @@ export function Sidebar() {
           );
         })}
         <div className="mt-2 border-t border-border pt-3">
-          <button className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-accent">
+          <button className="flex w-full items-center gap-2 rounded-lg px-2 py-2 min-h-[44px] text-left hover:bg-accent">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
               EA
             </div>
@@ -96,6 +100,27 @@ export function Sidebar() {
           </button>
         </div>
       </div>
-    </aside>
+    </>
+  );
+}
+
+export function Sidebar() {
+  const { mobileSidebarOpen, setMobileSidebarOpen } = useAppStore();
+
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col border-r border-border bg-card">
+        <SidebarContent />
+      </aside>
+
+      {/* Mobile sidebar drawer */}
+      <Sheet open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen}>
+        <SheetContent side="left" showCloseButton={false} className="w-72 p-0">
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <SidebarContent onNavigate={() => setMobileSidebarOpen(false)} />
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

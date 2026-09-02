@@ -87,7 +87,44 @@ export default function CustomersPage() {
 
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-border">
+          {/* Mobile card view */}
+          <ul className="divide-y divide-border md:hidden">
+            {isLoading ? (
+              <li><Skeleton className="h-20 w-full" /></li>
+            ) : rows.length === 0 ? (
+              <li className="px-4 py-12 text-center text-sm text-muted-foreground">No customers match your filters.</li>
+            ) : (
+              rows.map((c) => {
+                const st = statusOptionMap[c.status];
+                return (
+                  <li key={c.id} className="flex items-center gap-3 px-4 py-4">
+                    <Link href={`/customers/${c.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                      <Avatar className="h-10 w-10">
+                        <AvatarFallback>{initials(c.name)}</AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="truncate text-sm font-medium">{c.name}</p>
+                          <StatusBadge variant={st.variant}>{st.label}</StatusBadge>
+                        </div>
+                        <p className="truncate text-xs tabular-nums text-muted-foreground">
+                          {maskPhone(c.phone)} · {c.bookings} bookings
+                        </p>
+                        <p className="truncate text-xs text-muted-foreground">
+                          {c.lastInteraction} ·{" "}
+                          <span className={cn("font-medium", c.totalValue > 0 ? "text-emerald-600" : "text-muted-foreground")}>
+                            {c.totalValue === 0 ? "—" : formatCurrency(c.totalValue)}
+                          </span>
+                        </p>
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })
+            )}
+          </ul>
+          {/* Desktop table */}
+          <table className="hidden min-w-full divide-y divide-border md:table">
             <thead className="bg-muted/50">
               <tr className="text-left text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                 <th className="px-4 py-3">Customer</th>
