@@ -100,7 +100,7 @@ export default function OnboardingPage() {
 
   function handleFinish() {
     toast.success("Your AI receptionist is live!");
-    router.push("/");
+    router.push("/dashboard");
   }
 
   const progress = (step / TOTAL_STEPS) * 100;

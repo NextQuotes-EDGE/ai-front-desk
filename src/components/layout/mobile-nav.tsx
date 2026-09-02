@@ -9,7 +9,7 @@ import { sidebarNav, findActiveHref } from "@/config/nav";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 const tabs = [
-  { label: "Home", href: "/", icon: Home },
+  { label: "Home", href: "/dashboard", icon: Home },
   { label: "Calls", href: "/live", icon: Phone },
   { label: "Bookings", href: "/reservations", icon: CalendarCheck },
   { label: "Customers", href: "/customers", icon: Users },

@@ -49,7 +49,7 @@ export interface NavGroup {
 
 export const sidebarNav: NavGroup[] = [
   {
-    items: [{ title: "Overview", href: "/", icon: LayoutDashboard }],
+    items: [{ title: "Overview", href: "/dashboard", icon: LayoutDashboard }],
   },
   {
     label: "Live Operations",
@@ -122,7 +122,6 @@ export const sidebarBottomNav: NavItem[] = [
 ];
 
 export function findActiveHref(pathname: string): string | null {
-  if (pathname === "/") return "/";
   let best: string | null = null;
   for (const group of sidebarNav) {
     for (const item of group.items) {

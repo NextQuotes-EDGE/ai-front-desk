@@ -1,15 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { Search, MapPin, Calendar, ChevronDown, Menu } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Search, MapPin, Calendar, ChevronDown, Menu, LogOut, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAppStore } from "@/stores/app";
+import { setAuthenticated } from "@/lib/auth";
 import { CommandPalette } from "@/components/features/command-palette";
 import { NotificationCenter } from "@/components/features/notification-center";
 import { AIStatusPopover } from "@/components/features/ai-status";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
 
 export function Topbar() {
   const { setMobileSidebarOpen } = useAppStore();
+  const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
@@ -59,16 +71,44 @@ export function Topbar() {
         <NotificationCenter />
 
         {/* Avatar */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="hidden rounded-full sm:inline-flex"
-          aria-label="Account"
-        >
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-            EA
-          </div>
-        </Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="hidden rounded-full sm:inline-flex"
+                aria-label="Account"
+              />
+            }
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+              EA
+            </div>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuGroup>
+              <DropdownMenuLabel>
+                <div className="leading-tight">
+                  <p className="text-sm font-semibold text-foreground">Eleanor Adeyemi</p>
+                  <p className="text-xs font-normal text-muted-foreground">Owner · Grand Meridian</p>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+            </DropdownMenuGroup>
+            <DropdownMenuItem onClick={() => router.push("/settings")}>
+              <User className="size-4" />
+              Business profile
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={() => {
+              setAuthenticated(false);
+              window.location.href = "/login";
+            }}>
+              <LogOut className="size-4" />
+              Sign out
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <CommandPalette open={searchOpen} onOpenChange={setSearchOpen} />

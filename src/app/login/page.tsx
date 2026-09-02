@@ -1,16 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Eye, EyeOff, Phone, CalendarCheck, Headphones, BarChart3, Globe, Shield, Sparkles } from "lucide-react";
+import { Eye, EyeOff, Phone, CalendarCheck, Headphones, BarChart3, Globe, Shield, Sparkles, CircleAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import { setAuthenticated } from "@/lib/auth";
+import {
+  DEMO_EMAIL,
+  DEMO_PASSWORD,
+  getRememberedEmail,
+  isAuthenticated,
+  rememberEmail,
+  setAuthenticated,
+} from "@/lib/auth";
 
 const benefits = [
   { icon: Phone, text: "24/7 AI call handling — never miss a booking" },
@@ -19,6 +26,8 @@ const benefits = [
   { icon: BarChart3, text: "Real-time analytics & call insights" },
 ];
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -26,20 +35,76 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [emailError, setEmailError] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [authError, setAuthError] = useState("");
+
+  // Redirect to dashboard if already signed in
+  useEffect(() => {
+    if (isAuthenticated()) {
+      router.replace("/dashboard");
+    }
+  }, [router]);
+
+  // Prefill the remembered email once on mount
+  useEffect(() => {
+    const saved = getRememberedEmail();
+    if (saved) {
+      setEmail(saved);
+      setRemember(true);
+    }
+  }, []);
+
+  function clearFieldErrors() {
+    setEmailError("");
+    setPasswordError("");
+    setAuthError("");
+  }
+
+  function validate(): boolean {
+    let ok = true;
+    if (!email) {
+      setEmailError("Email is required");
+      ok = false;
+    } else if (!EMAIL_RE.test(email)) {
+      setEmailError("Enter a valid email address");
+      ok = false;
+    }
+    if (!password) {
+      setPasswordError("Password is required");
+      ok = false;
+    } else if (password.length < 6) {
+      setPasswordError("Password must be at least 6 characters");
+      ok = false;
+    }
+    return ok;
+  }
 
   function fillDemo() {
-    setEmail("demo@aifrontdesk.com");
-    setPassword("demo1234");
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
     setRemember(true);
+    clearFieldErrors();
   }
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    clearFieldErrors();
+
+    if (!validate()) return;
+
     setLoading(true);
     setTimeout(() => {
-      setAuthenticated(true);
-      toast.success("Signed in successfully");
-      router.push("/");
+      // Demo-mode authentication against the known demo account
+      if (email.toLowerCase() === DEMO_EMAIL && password === DEMO_PASSWORD) {
+        setAuthenticated(true);
+        if (remember) rememberEmail(email);
+        toast.success("Signed in successfully");
+        router.push("/dashboard");
+      } else {
+        setAuthError("Incorrect email or password. Try the demo account.");
+        setLoading(false);
+      }
     }, 600);
   }
 
@@ -96,17 +161,40 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          {/* Demo credentials hint */}
+          <div className="flex items-start gap-2.5 rounded-lg border border-dashed border-primary/30 bg-primary/5 p-3">
+            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+            <div className="text-xs text-muted-foreground leading-relaxed">
+              <p className="font-semibold text-foreground">Demo account</p>
+              <p>
+                Email: <span className="font-medium text-foreground">{DEMO_EMAIL}</span>
+                <br />
+                Password: <span className="font-medium text-foreground">{DEMO_PASSWORD}</span>
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5" noValidate>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input
                 id="email"
                 type="email"
                 placeholder="you@company.com"
+                autoComplete="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (emailError) setEmailError("");
+                }}
+                aria-invalid={!!emailError}
               />
+              {emailError && (
+                <p className="flex items-center gap-1.5 text-xs text-destructive">
+                  <CircleAlert className="size-3.5" /> {emailError}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -124,20 +212,38 @@ export default function LoginPage() {
                   id="password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
+                  autoComplete="current-password"
                   required
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (passwordError) setPasswordError("");
+                  }}
+                  aria-invalid={!!passwordError}
                   className="pr-9"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                 >
                   {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
+              {passwordError && (
+                <p className="flex items-center gap-1.5 text-xs text-destructive">
+                  <CircleAlert className="size-3.5" /> {passwordError}
+                </p>
+              )}
             </div>
+
+            {authError && (
+              <div className="flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+                <CircleAlert className="mt-0.5 size-4 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
 
             <div className="flex items-center gap-2">
               <Checkbox
@@ -150,7 +256,7 @@ export default function LoginPage() {
               </Label>
             </div>
 
-            <Button type="submit" className="w-full h-9" disabled={loading}>
+            <Button type="submit" className="w-full h-10" disabled={loading}>
               {loading ? "Signing in…" : "Sign in"}
             </Button>
           </form>
@@ -158,7 +264,7 @@ export default function LoginPage() {
           <Button
             type="button"
             variant="outline"
-            className="w-full h-9"
+            className="w-full h-10"
             onClick={fillDemo}
           >
             <Sparkles className="mr-2 size-4 text-primary" />
@@ -174,7 +280,7 @@ export default function LoginPage() {
 
           <Button
             variant="outline"
-            className="w-full h-9"
+            className="w-full h-10"
             onClick={() => toast.success("Google sign-in coming soon")}
           >
             <svg className="mr-2 size-4" viewBox="0 0 24 24">
