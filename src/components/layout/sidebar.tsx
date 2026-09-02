@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { sidebarNav, sidebarBottomNav, findActiveHref } from "@/config/nav";
 import { useAppStore } from "@/stores/app";
-import { BellRing, ChevronsUpDown } from "lucide-react";
+import { setAuthenticated } from "@/lib/auth";
+import { BellRing, ChevronsUpDown, LogOut } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -99,6 +100,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             <ChevronsUpDown className="h-3.5 w-3.5 text-muted-foreground" />
           </button>
         </div>
+        <button
+          onClick={() => {
+            setAuthenticated(false);
+            window.location.href = "/login";
+          }}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 min-h-[44px] text-foreground/70 hover:bg-accent hover:text-accent-foreground"
+        >
+          <LogOut className="h-4 w-4" />
+          <span className="flex-1 text-left">Sign out</span>
+        </button>
       </div>
     </>
   );

@@ -4,12 +4,13 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Eye, EyeOff, Phone, CalendarCheck, Headphones, BarChart3, Globe, Shield } from "lucide-react";
+import { Eye, EyeOff, Phone, CalendarCheck, Headphones, BarChart3, Globe, Shield, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
+import { setAuthenticated } from "@/lib/auth";
 
 const benefits = [
   { icon: Phone, text: "24/7 AI call handling — never miss a booking" },
@@ -26,10 +27,17 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  function fillDemo() {
+    setEmail("demo@aifrontdesk.com");
+    setPassword("demo1234");
+    setRemember(true);
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setTimeout(() => {
+      setAuthenticated(true);
       toast.success("Signed in successfully");
       router.push("/");
     }, 600);
@@ -146,6 +154,16 @@ export default function LoginPage() {
               {loading ? "Signing in…" : "Sign in"}
             </Button>
           </form>
+
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full h-9"
+            onClick={fillDemo}
+          >
+            <Sparkles className="mr-2 size-4 text-primary" />
+            Fill demo account
+          </Button>
 
           <div className="relative">
             <Separator />
