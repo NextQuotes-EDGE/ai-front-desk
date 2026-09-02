@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
-import { Eye, EyeOff, Phone, CalendarCheck, Headphones, BarChart3, Globe, Shield, Sparkles, CircleAlert } from "lucide-react";
+import { Eye, EyeOff, Phone, CalendarCheck, Headphones, BarChart3, Globe, Shield, Sparkles, CircleAlert, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -153,6 +153,11 @@ export default function LoginPage() {
             </div>
             <span className="text-lg font-semibold tracking-tight">AI Front Desk</span>
           </div>
+
+          <Link href="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+            <ArrowLeft className="size-4" />
+            Back to website
+          </Link>
 
           <div className="space-y-1.5">
             <h2 className="text-xl font-semibold tracking-tight">Welcome back</h2>

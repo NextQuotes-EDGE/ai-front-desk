@@ -91,9 +91,9 @@ export default function SignupPage() {
           </div>
 
           <div className="space-y-1.5">
-            <h2 className="text-xl font-semibold tracking-tight">Create your account</h2>
+            <h2 className="text-xl font-semibold tracking-tight">Register your business</h2>
             <p className="text-sm text-muted-foreground">
-              Get started with a free 14-day trial.
+              Create your AI receptionist in minutes — free 14-day trial.
             </p>
           </div>
 
@@ -110,7 +110,7 @@ export default function SignupPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="fullName">Your name</Label>
+                <Label htmlFor="fullName">Contact name</Label>
                 <Input
                   id="fullName"
                   placeholder="Jane Smith"
@@ -202,7 +202,7 @@ export default function SignupPage() {
             </div>
 
             <Button type="submit" className="w-full h-9" disabled={loading}>
-              {loading ? "Creating account…" : "Create account"}
+              {loading ? "Creating account…" : "Create business account"}
             </Button>
           </form>
 
